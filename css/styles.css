@@ -176,11 +176,13 @@ header {
     background-color: var(--header-color);
     padding: var(--space-lg) max(var(--space-lg), calc((100% - var(--content-width)) / 2));
 }
-header ul{
+
+header ul {
     margin: 12px 0 0;
 }
+
 header h1,
-header h3,  
+header h3,
 header h4 {
     color: var(--color-text);
     font-size: clamp(1.5rem, 3vw, 2.25rem);
@@ -364,7 +366,7 @@ main ul:not(nav ul) li::before {
     font-family: var(--font-bold);
     color: var(--color-text);
     margin: var(--space-lg);
-    
+
 }
 
 
@@ -378,6 +380,7 @@ main ul:not(nav ul) li::before {
 .pagination a.active {
     color: var(--color-text-accent);
 }
+
 /* =========================================
    FORMS
    ========================================= */
@@ -416,10 +419,11 @@ button {
         opacity var(--transition);
 }
 
-button:hover{
+button:hover {
     transform: translateY(-2px);
     opacity: 0.9;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.250);}
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.250);
+}
 
 /* =========================================
    FOOTER

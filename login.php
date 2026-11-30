@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (password_verify($password, $user["password_hash"])) {
             session_regenerate_id(true);
             $_SESSION["user_id"] = $user["user_id"];
-            header("Location: user_login.php");
+            header("Location: admin.php");
             exit;
         } else {
             $error = "Invalid Email or Password";

@@ -28,7 +28,7 @@ For the beta, a search feature was created. It can be located at the top of inde
 ## AI Use
 Any and all AI Usage will be cited within the code in accordance with the course syllabus "AI Policy" section.
 <br>
-Tools used:
+### Tools Used
 ChatGPT:
 - Used to reorganize CSS Stylesheet, and add responsiveness
 - Used for debugging and double checking code functionality

@@ -23,9 +23,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 $recipes_per_page = 12;
 
 
-//trimming searches
+//Getting searches and categories
 $search = trim($_GET["search"] ?? "");
-$category = trim($_GET["category"]?? "");
+$category = ($_GET["category"] ?? []);
 
 
 //Get page number from URL
@@ -76,7 +76,7 @@ $total_recipes = $count_row["total"];
 
 $total_pages = ceil($total_recipes / $recipes_per_page);
 
-//Getting Recipes
+//Getting Recipes From Database
 if ($search !== '') {
 
     $sql = "SELECT * FROM recipes
@@ -108,6 +108,30 @@ if ($search !== '') {
 
     $result = mysqli_query($conn, $sql);
 }
+
+//Filtering Recipes
+/* if (!empty($category)) {
+
+    $sql = "SELECT * FROM recipes
+            WHERE category IN ($placeholders)
+            ORDER BY recipe_id
+            LIMIT ? OFFSET ?";
+
+    $recipe_stmt = mysqli_prepare($conn, $sql);
+
+    mysqli_stmt_bind_param(
+        $recipe_stmt,
+        "sii",
+        $category[0],
+        $recipes_per_page,
+        $offset
+
+    );
+
+    mysqli_stmt_execute($recipe_stmt);
+
+    $result = mysqli_stmt_get_result($recipe_stmt);
+} */
 ?>
 
 <!DOCTYPE html>
@@ -141,8 +165,16 @@ if ($search !== '') {
     </header> -->
     <main>
         <h1>Recipes</h1>
-        <p><a href="login.php"> Login </a></p>
-        <p><a href="logout.php"> Logout</a></p>
+
+        <div class="login-container">
+            <div class="button-container">
+                <p><a class="button" href="login.php"> Login </a></p>
+            </div>
+<!--             <div class="button-container">
+                <p><a class="button" href="logout.php"> Logout</a></p>
+            </div> -->
+        </div>
+
         <?php
 
         ?>
@@ -152,6 +184,26 @@ if ($search !== '') {
             <button type="submit">
                 Search
             </button>
+
+            <!--             <details class="filter-menu">
+                <summary>Filter Recipes </summary>
+                <label>
+                    <input type="checkbox" name="category[]" value="Chicken"></input>
+                    Chicken
+                </label>
+                <label>
+                    <input type="checkbox" name="category[]" value="Beef"></input>
+                    Beef
+                </label>
+                <label>
+                    <input type="checkbox" name="category[]" value="Pork"></input>
+                    Pork
+                </label>
+                <label>
+                    <input type="checkbox" name="category[]" value="Vegetarian"></input>
+                    Vegetarian
+                </label>
+            </details> -->
         </form>
 
         <!-- Handles building the cards with images, loops through the database to build it -->
@@ -170,9 +222,6 @@ if ($search !== '') {
                         <h4>
                             <?php echo htmlspecialchars($recipe["subtitle"]); ?>
                         </h4>
-                        <!--<p>
-                            <?php echo htmlspecialchars($recipe["description"]); ?>
-                        </p> -->
                         <div class="button-container">
                             <a class="button" href="recipe.php?id=<?php echo (int) $recipe["recipe_id"]; ?>"> View Recipe
                             </a>

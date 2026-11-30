@@ -43,6 +43,8 @@ $recipe = mysqli_fetch_assoc($result);
         <p>
             <?php echo htmlspecialchars($recipe["description"]); ?>
         </p>
+        <h3> Ingredients: </h3>
+        <img src="<?php echo htmlspecialchars($recipe["ingredients_image"]); ?>" alt="<?php echo htmlspecialchars($recipe["ingredients_image"]); ?>">
         <div class="button-container">
             <a class="button" href="index.php"> Back </a>
     </main>
