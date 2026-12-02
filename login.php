@@ -37,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body class="login-page">
     <main class="login-container">
-        <h1>Login</h1>
+        <h1>Admin Login</h1>
         <?php
         if (isset($error)) {
             echo "<p class=\"login-error\" role=\"alert\">" . htmlspecialchars($error) . "</p>";

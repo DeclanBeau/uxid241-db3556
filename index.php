@@ -98,7 +98,7 @@ $total_recipes = $count_row["total"];
 $total_pages = ceil($total_recipes / $recipes_per_page);
 
 //Prevents users from reaching out of reach page numbers
-if($page > $total_pages && $total_pages > 0){
+if ($page > $total_pages && $total_pages > 0) {
     $page = (int) $total_pages;
 }
 
@@ -143,14 +143,14 @@ $result = mysqli_stmt_get_result($recipe_stmt);
 
 <body>
     <header class="home-header">
-        <h1>Recipes</h1>
-        <a class="button" href="login.php">Login</a>
+        <h1>IDM232 Cookbook</h1>
+        <a class="button" href="login.php">Admin Login</a>
     </header>
     <main>
         <?php
 
         ?>
-        <form method="get" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+        <form class="search-form" method="get" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
             <input type="text" name="search" placeholder="Search recipes"
                 value="<?php echo htmlspecialchars($_GET["search"] ?? ""); ?>">
             <button type="submit">
@@ -160,42 +160,44 @@ $result = mysqli_stmt_get_result($recipe_stmt);
 
             <details class="filter-menu" <?php echo !empty($category) ? "open" : ""; ?>>
                 <summary>Filter Recipes </summary>
-                <label>
-                    <input type="checkbox" name="category[]" value="Chicken" <?php if (in_array("Chicken", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Chicken
-                </label>
-                <label>
-                    <input type="checkbox" name="category[]" value="Beef" <?php if (in_array("Beef", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Beef
-                </label>
-                <label>
-                    <input type="checkbox" name="category[]" value="Pork" <?php if (in_array("Pork", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Pork
-                </label>
-                <label>
-                    <input type="checkbox" name="category[]" value="Fish &amp; Seafood" <?php if (in_array("Fish & Seafood", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Fish &amp; Seafood
-                </label>
-                <label>
-                    <input type="checkbox" name="category[]" value="Turkey" <?php if (in_array("Turkey", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Turkey
-                </label>
-                <label>
-                    <input type="checkbox" name="category[]" value="Vegetarian" <?php if (in_array("Vegetarian", $category, true)) {
-                        echo "checked";
-                    } ?>>
-                    Vegetarian
-                </label>
+                <div class="filter-options">
+                    <label>
+                        <input type="checkbox" name="category[]" value="Chicken" <?php if (in_array("Chicken", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Chicken
+                    </label>
+                    <label>
+                        <input type="checkbox" name="category[]" value="Beef" <?php if (in_array("Beef", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Beef
+                    </label>
+                    <label>
+                        <input type="checkbox" name="category[]" value="Pork" <?php if (in_array("Pork", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Pork
+                    </label>
+                    <label>
+                        <input type="checkbox" name="category[]" value="Fish &amp; Seafood" <?php if (in_array("Fish & Seafood", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Fish &amp; Seafood
+                    </label>
+                    <label>
+                        <input type="checkbox" name="category[]" value="Turkey" <?php if (in_array("Turkey", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Turkey
+                    </label>
+                    <label>
+                        <input type="checkbox" name="category[]" value="Vegetarian" <?php if (in_array("Vegetarian", $category, true)) {
+                            echo "checked";
+                        } ?>>
+                        Vegetarian
+                    </label>
+                </div>
             </details>
         </form>
         <!-- Handles building the cards with images, loops through the database to build it -->

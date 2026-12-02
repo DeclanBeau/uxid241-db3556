@@ -2,7 +2,7 @@
    FONTS
    ========================================= */
 
-   @font-face {
+@font-face {
     font-family: "Geologica";
     src: url("../fonts/Geologica.ttf") format("truetype");
     font-weight: 300;
@@ -196,7 +196,7 @@ header h4 {
 main {
     width: min(100% - 2rem, var(--content-width));
     margin-inline: auto;
-    padding-block: var(--space-3xl);
+    padding-block: var(--space-xl);
 }
 
 .main-text {
@@ -436,6 +436,24 @@ button:hover,
     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.250);
 }
 
+.search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+
+    margin-bottom: var(--space-lg);
+}
+
+.search-form input[type="text"] {
+    margin: 0;
+}
+
+.search-form .filter-menu {
+    margin: 0;
+    position: relative;
+}
+
 /* =========================================
    FOOTER
    ========================================= */
@@ -540,11 +558,15 @@ footer h4 {
     margin-bottom: var(--space-xl);
 }
 
-.create-heading h1 { margin-bottom: var(--space-xs);
+.create-heading h1 {
+    margin-bottom: var(--space-xs);
 }
 
-.create-heading p, .create-form p { margin: 0; 
+.create-heading p,
+.create-form p {
+    margin: 0;
 }
+
 .create-page .create-heading a.button {
     display: inline-flex;
     align-items: center;
@@ -583,9 +605,13 @@ footer h4 {
     min-width: 0;
 }
 
-.create-field label { font-weight: 600; }
+.create-field label {
+    font-weight: 600;
+}
 
-.create-form input, .create-form textarea, .create-form select {
+.create-form input,
+.create-form textarea,
+.create-form select {
     width: 100%;
     min-width: 0;
     min-height: 3rem;
@@ -599,7 +625,9 @@ footer h4 {
     font: inherit;
 }
 
-.create-form textarea { resize: vertical; }
+.create-form textarea {
+    resize: vertical;
+}
 
 .create-form input:focus-visible,
 .create-form textarea:focus-visible,
@@ -614,7 +642,9 @@ footer h4 {
     gap: var(--space-lg);
 }
 
-.create-help { font-size: .875rem; }
+.create-help {
+    font-size: .875rem;
+}
 
 .create-form input[type="file"]::file-selector-button {
     margin-right: var(--space-sm);
@@ -641,16 +671,28 @@ footer h4 {
 }
 
 @media (max-width: 500px) {
-    .create-heading, .create-actions { flex-direction: column; align-items: stretch; }
-    .create-heading .button, .create-actions .button { width: 100%; }
-    .create-actions a { text-align: center; }
+
+    .create-heading,
+    .create-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .create-heading .button,
+    .create-actions .button {
+        width: 100%;
+    }
+
+    .create-actions a {
+        text-align: center;
+    }
 }
 
 /* =========================================
    ADMIN RECIPE LIST
    ========================================= */
 
-   .admin-page .admin-container {
+.admin-page .admin-container {
     width: min(calc(100% - 2rem), var(--content-width));
     margin-inline: auto;
     padding-block: clamp(1.5rem, 5vw, 4rem);
@@ -752,7 +794,7 @@ footer h4 {
    LOGIN PAGE
    ========================================= */
 
-   .login-page {
+.login-page {
     min-height: 100vh;
     min-height: 100dvh;
     display: grid;
@@ -802,7 +844,8 @@ footer h4 {
     line-height: 1;
 }
 
-.login-links, .login-error {
+.login-links,
+.login-error {
     text-align: center;
 }
 
@@ -814,7 +857,7 @@ footer h4 {
    HOME HEADER
    ========================================= */
 
-   .home-header {
+.home-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -849,7 +892,7 @@ footer h4 {
    FILTER MENU
    ========================================= */
 
-   .filter-menu {
+.filter-menu {
     margin-bottom: var(--space-lg);
     font-family: var(--font-main);
     font-weight: 500;
@@ -865,7 +908,7 @@ footer h4 {
 }
 
 .filter-menu label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
 
@@ -887,4 +930,300 @@ footer h4 {
 
 .filter-menu label:first-of-type {
     margin-top: var(--space-md);
+}
+
+.filter-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+
+    min-width: 200px;
+    padding: var(--space-md);
+
+    background-color: var(--background-color);
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-md);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+}
+
+.filter-options label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    margin: var(--space-xs) 0;
+}
+
+/* =========================================
+   RECIPE PAGE
+   ========================================= */
+
+.recipe-page main {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--space-xl);
+
+    padding-block: var(--space-lg);
+}
+
+
+/* =========================================
+   RECIPE TITLE
+   ========================================= */
+
+.recipe-title {
+    grid-column: 1 / -1;
+    text-align: left;
+}
+
+.recipe-title h1 {
+    margin-bottom: var(--space-xs);
+}
+
+.recipe-title h2 {
+    margin: 0;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   RECIPE INFORMATION - LEFT COLUMN
+   ========================================= */
+
+.recipe-info {
+    grid-column: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.recipe-info>img {
+    width: 100%;
+    max-width: 400px;
+    max-height: 400px;
+
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+
+    background-color: var(--color-card);
+
+    margin-inline: auto;
+}
+
+.recipe-info>p {
+    margin: 0;
+
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   SERVINGS, INGREDIENTS, AND STEP COUNTS
+   ========================================= */
+
+.serving-ingredient-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+
+    gap: var(--space-xs);
+    padding: var(--space-md);
+
+    background-color: var(--color-card);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.serving-ingredient-counts p {
+    margin: 0;
+
+    font-family: var(--font-bold);
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.serving-ingredient-counts p:not(:last-child) {
+    border-right: 1px solid rgba(0, 0, 0, .2);
+}
+
+
+/* =========================================
+   INGREDIENTS IMAGE CARD
+   ========================================= */
+
+.ingredients-image {
+    padding: var(--space-md);
+
+    background-color: rgba(244, 96, 54, .08);
+    border: 1px solid var(--color-card);
+    border-radius: var(--radius-lg);
+}
+
+.ingredients-image h3 {
+    margin: 0 0 var(--space-sm);
+}
+
+.ingredients-image img {
+    width: 100%;
+    max-width: 350px;
+    max-height: 250px;
+
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+
+    margin-inline: auto;
+}
+
+.serving-ingredient-counts:empty,
+.ingredients-image:empty {
+    display: none;
+}
+
+
+/* =========================================
+   RECIPE STEPS - RIGHT COLUMN
+   ========================================= */
+
+.steps {
+    grid-column: 2;
+    min-width: 0;
+
+    align-self: stretch;
+    min-height: 0;
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: var(--space-md);
+
+    border: 1px solid var(--accent-color);
+    border-radius: var(--radius-lg);
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+    scrollbar-gutter: stable;
+}
+
+.steps:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   STEPS HEADING AND SCROLL INDICATOR
+   ========================================= */
+
+.steps-heading {
+    position: sticky;
+    top: calc(-1 * var(--space-md));
+    z-index: 1;
+
+    background-color: var(--background-color);
+
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--accent-color);
+}
+
+.steps-heading h2 {
+    margin: 0;
+}
+
+.steps-heading p {
+    margin: var(--space-xs) 0;
+
+    font-size: .75rem;
+    color: var(--color-text-accent);
+}
+
+
+/* =========================================
+   INDIVIDUAL RECIPE STEPS
+   ========================================= */
+
+.recipe-step {
+    padding-block: var(--space-lg);
+}
+
+.recipe-step:not(:last-child) {
+    border-bottom: 1px solid rgba(215, 38, 56, .25);
+}
+
+.recipe-step h3 {
+    margin: 0 0 var(--space-xs);
+}
+
+.recipe-step h4 {
+    margin: 0 0 var(--space-sm);
+    color: var(--color-text);
+}
+
+.recipe-step p {
+    margin: var(--space-sm) 0;
+
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.recipe-step img {
+    width: 100%;
+    max-width: 300px;
+    max-height: 200px;
+
+    object-fit: contain;
+    border-radius: var(--radius-md);
+
+    margin-top: var(--space-md);
+}
+
+
+/* =========================================
+   BACK TO HOME BUTTON
+   ========================================= */
+
+.recipe-page main>.button-container {
+    grid-column: 1 / -1;
+}
+
+
+/* =========================================
+   RECIPE PAGE - TABLET / MOBILE
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    .recipe-page main {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
+    }
+
+    .recipe-title,
+    .recipe-info,
+    .steps {
+        grid-column: 1;
+    }
+
+    .steps {
+        max-height: none;
+        overflow: visible;
+        scrollbar-gutter: auto;
+    }
+
+    .steps-heading {
+        position: static;
+    }
+
+    .steps-heading p {
+        display: none;
+    }
 }
