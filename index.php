@@ -24,9 +24,52 @@ $recipes_per_page = 12;
 
 
 //Getting searches and categories
-$search = trim($_GET["search"] ?? "");
+$allowed_categories = [
+    "Chicken",
+    "Beef",
+    "Pork",
+    "Fish & Seafood",
+    "Turkey",
+    "Vegetarian"
+];
+$search = $_GET["search"] ?? "";
+$search = is_string($search) ? trim($search) : "";
 $category = ($_GET["category"] ?? []);
 
+//Serverside Validation
+if (!is_array($category)) {
+    $category = [];
+}
+$category = array_values(array_filter($category, function ($value) use ($allowed_categories) {
+    return in_array($value, $allowed_categories, true);
+}));
+$conditions = [];
+$params = [];
+$types = "";
+
+if ($search !== '') {
+    $search_term = "%" . $search . "%";
+    $conditions[] = "(title LIKE ? OR subtitle LIKE ?)";
+    $params[] = $search_term;
+    $params[] = $search_term;
+    $types .= "ss";
+}
+
+if (!empty($category)) {
+    $placeholders = implode(",", array_fill(0, count($category), "?"));
+    $conditions[] = "category IN ($placeholders)";
+    $params = array_merge($params, $category);
+    $types .= str_repeat("s", count($category));
+}
+
+$where = "";
+
+echo $where;
+
+
+if (!empty($conditions)) {
+    $where = " WHERE " . implode(" AND ", $conditions);
+}
 
 //Get page number from URL
 $page = isset($_GET["page"]) ? (int) $_GET["page"] : 1;
@@ -34,104 +77,57 @@ $page = isset($_GET["page"]) ? (int) $_GET["page"] : 1;
 if ($page < 1) {
     $page = 1;
 }
+//Check if there's a search, and count all recipes. If there is a search, gather all recipes with terms matching the search
+
+//Counting Recipes
+$count_sql = "SELECT COUNT(*) AS total FROM recipes" . $where;
+$count_stmt = mysqli_prepare($conn, $count_sql);
+
+if (!empty($params)) {
+    mysqli_stmt_bind_param(
+        $count_stmt,
+        $types,
+        ...$params
+    );
+}
+
+mysqli_stmt_execute($count_stmt);
+$count_result = mysqli_stmt_get_result($count_stmt);
+$count_row = mysqli_fetch_assoc($count_result);
+$total_recipes = $count_row["total"];
+$total_pages = ceil($total_recipes / $recipes_per_page);
+
+//Prevents users from reaching out of reach page numbers
+if($page > $total_pages && $total_pages > 0){
+    $page = (int) $total_pages;
+}
 
 //Where current page starts
 $offset = ($page - 1) * $recipes_per_page;
 
-//Check if there's a search, and count all recipes. If there is a search, gather all recipes with terms matching the search
+//Getting Recipes From Database -- Condensed by ChatGPT
+$sql = "SELECT * FROM recipes" . $where . "
+        ORDER BY recipe_id
+        LIMIT ? OFFSET ?";
 
-//Counting Recipes
-if ($search !== '') {
+$recipe_stmt = mysqli_prepare($conn, $sql);
 
-    $search_term = "%" . $search . "%";
+$recipe_types = $types . "ii";
 
-    $count_sql = "SELECT COUNT(*) AS total
-                  FROM recipes
-                  WHERE title LIKE ? OR subtitle LIKE ?";
+$recipe_params = array_merge(
+    $params,
+    [$recipes_per_page, $offset]
+);
 
-    $count_stmt = mysqli_prepare($conn, $count_sql);
+mysqli_stmt_bind_param(
+    $recipe_stmt,
+    $recipe_types,
+    ...$recipe_params
+);
 
-    mysqli_stmt_bind_param(
-        $count_stmt,
-        "ss",
-        $search_term,
-        $search_term
-    );
+mysqli_stmt_execute($recipe_stmt);
 
-    mysqli_stmt_execute($count_stmt);
-
-    $count_result = mysqli_stmt_get_result($count_stmt);
-
-} else {
-
-    $count_sql = "SELECT COUNT(*) AS total FROM recipes";
-
-    $count_result = mysqli_query($conn, $count_sql);
-}
-
-
-$count_row = mysqli_fetch_assoc($count_result);
-
-$total_recipes = $count_row["total"];
-
-$total_pages = ceil($total_recipes / $recipes_per_page);
-
-//Getting Recipes From Database
-if ($search !== '') {
-
-    $sql = "SELECT * FROM recipes
-            WHERE title LIKE ? OR subtitle LIKE ?
-            ORDER BY recipe_id
-            LIMIT ? OFFSET ?";
-
-    $recipe_stmt = mysqli_prepare($conn, $sql);
-
-    mysqli_stmt_bind_param(
-        $recipe_stmt,
-        "ssii",
-        $search_term,
-        $search_term,
-        $recipes_per_page,
-        $offset
-    );
-
-    mysqli_stmt_execute($recipe_stmt);
-
-    $result = mysqli_stmt_get_result($recipe_stmt);
-
-} else {
-
-    $sql = "SELECT * FROM recipes
-            ORDER BY recipe_id
-            LIMIT $recipes_per_page
-            OFFSET $offset";
-
-    $result = mysqli_query($conn, $sql);
-}
-
-//Filtering Recipes
-/* if (!empty($category)) {
-
-    $sql = "SELECT * FROM recipes
-            WHERE category IN ($placeholders)
-            ORDER BY recipe_id
-            LIMIT ? OFFSET ?";
-
-    $recipe_stmt = mysqli_prepare($conn, $sql);
-
-    mysqli_stmt_bind_param(
-        $recipe_stmt,
-        "sii",
-        $category[0],
-        $recipes_per_page,
-        $offset
-
-    );
-
-    mysqli_stmt_execute($recipe_stmt);
-
-    $result = mysqli_stmt_get_result($recipe_stmt);
-} */
+$result = mysqli_stmt_get_result($recipe_stmt);
 ?>
 
 <!DOCTYPE html>
@@ -146,35 +142,11 @@ if ($search !== '') {
 </head>
 
 <body>
-    <!-- <header>
-        <h4> To do:</h4>
-        <ul>
-            <li> Filter by category </li>
-            <ul>
-                <li> Checkboxes</li>
-            </ul>
-            <li> Build out recipes page</li>
-            <ul>
-                <li> Ask about connecting steps table via foreign key</li>
-                <li> CSS, 2 Columns, one with main_image and ingredients_image, with description, one with steps and
-                    step images?</li>
-            </ul>
-            <li> Admin Login</li>
-            <li> Add the ability to clear search and reload default page </li>
-        </ul>
-    </header> -->
-    <main>
+    <header class="home-header">
         <h1>Recipes</h1>
-
-        <div class="login-container">
-            <div class="button-container">
-                <p><a class="button" href="login.php"> Login </a></p>
-            </div>
-<!--             <div class="button-container">
-                <p><a class="button" href="logout.php"> Logout</a></p>
-            </div> -->
-        </div>
-
+        <a class="button" href="login.php">Login</a>
+    </header>
+    <main>
         <?php
 
         ?>
@@ -184,29 +156,57 @@ if ($search !== '') {
             <button type="submit">
                 Search
             </button>
+            <a class="button-small" href="index.php">Clear Filters</a>
 
-            <!--             <details class="filter-menu">
+            <details class="filter-menu" <?php echo !empty($category) ? "open" : ""; ?>>
                 <summary>Filter Recipes </summary>
                 <label>
-                    <input type="checkbox" name="category[]" value="Chicken"></input>
+                    <input type="checkbox" name="category[]" value="Chicken" <?php if (in_array("Chicken", $category, true)) {
+                        echo "checked";
+                    } ?>>
                     Chicken
                 </label>
                 <label>
-                    <input type="checkbox" name="category[]" value="Beef"></input>
+                    <input type="checkbox" name="category[]" value="Beef" <?php if (in_array("Beef", $category, true)) {
+                        echo "checked";
+                    } ?>>
                     Beef
                 </label>
                 <label>
-                    <input type="checkbox" name="category[]" value="Pork"></input>
+                    <input type="checkbox" name="category[]" value="Pork" <?php if (in_array("Pork", $category, true)) {
+                        echo "checked";
+                    } ?>>
                     Pork
                 </label>
                 <label>
-                    <input type="checkbox" name="category[]" value="Vegetarian"></input>
+                    <input type="checkbox" name="category[]" value="Fish &amp; Seafood" <?php if (in_array("Fish & Seafood", $category, true)) {
+                        echo "checked";
+                    } ?>>
+                    Fish &amp; Seafood
+                </label>
+                <label>
+                    <input type="checkbox" name="category[]" value="Turkey" <?php if (in_array("Turkey", $category, true)) {
+                        echo "checked";
+                    } ?>>
+                    Turkey
+                </label>
+                <label>
+                    <input type="checkbox" name="category[]" value="Vegetarian" <?php if (in_array("Vegetarian", $category, true)) {
+                        echo "checked";
+                    } ?>>
                     Vegetarian
                 </label>
-            </details> -->
+            </details>
         </form>
-
         <!-- Handles building the cards with images, loops through the database to build it -->
+        <?php if ($total_recipes == 0) {
+            // Handles user search returning no results ?>
+            <div class="no=results">
+                <h2> No recipes found</h2>
+                <p>Take another look at your search &amp; selected categories.</p>
+                <a class="button" href="index.php">Clear Filters</a>
+            </div>
+        <?php } ?>
 
         <div class="cards">
             <?php while ($recipe = mysqli_fetch_assoc($result)) { ?>
@@ -232,16 +232,19 @@ if ($search !== '') {
         </div>
 
         <div class="pagination">
-            <?php for ($i = 1; $i <= $total_pages; $i++) { ?>
+            <?php for ($i = 1; $i <= $total_pages; $i++) {
+                $query = http_build_query([
+                    "search" => $search,
+                    "category" => $category,
+                    "page" => $i
+                ])
+                    ?>
                 <a <?php if ($i == $page) { ?> class="active" <?php } ?>
-                    href="index.php?page=<?php echo urlencode($search); ?>&page=<?php echo $i; ?>">
+                    href="index.php?<?php echo htmlspecialchars($query); ?>">
                     <?php echo $i; ?>
                 </a>
-
             <?php } ?>
-
         </div>
-
     </main>
 </body>
 

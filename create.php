@@ -181,68 +181,80 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> Create Recipes </title>
-    <link rel="normalize" href="css/normalize.css">
+    <link rel="stylesheet" href="css/normalize.css">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
-    <h1> Create a Recipe </h1>
-    <div class="button-container">
-        <a class="button" href="logout.php">Logout </a>
-    </div>
+<body class="create-page">
+    <main class="create-container">
+        <div class="create-heading">
+            <div>
+                <h1>Create a Recipe</h1>
+                <p>Fields marked with an asterisk (*) are required.</p>
+            </div>
+            <a class="button" href="logout.php">Logout</a>
+        </div>
 
-    <!-- Form written by ChatGPT -->
-    <form action="create.php" method="POST" enctype="multipart/form-data">
+        <!-- Form written by ChatGPT -->
+        <form class="create-form" action="create.php" method="POST" enctype="multipart/form-data">
+            <fieldset class="create-section">
+                <legend>Recipe Information</legend>
+                <div class="create-field">
+                    <label for="title">Recipe Title*</label>
+                    <input type="text" name="title" id="title" required>
+                </div>
+                <div class="create-field">
+                    <label for="subtitle">Recipe Subtitle</label>
+                    <input type="text" name="subtitle" id="subtitle">
+                </div>
+                <div class="create-field">
+                    <label for="description">Description*</label>
+                    <textarea name="description" id="description" rows="5" required></textarea>
+                </div>
+                <div class="create-field">
+                    <label for="category">Category*</label>
+                    <select name="category" id="category" required>
+                        <option value="">Select a category</option>
+                        <option value="Chicken">Chicken</option>
+                        <option value="Beef">Beef</option>
+                        <option value="Pork">Pork</option>
+                        <option value="Fish &amp; Seafood">Fish &amp; Seafood</option>
+                        <option value="Turkey">Turkey</option>
+                        <option value="Vegetarian">Vegetarian</option>
+                    </select>
+                </div>
+            </fieldset>
 
-        <label for="title">Recipe Title*</label>
-        <input type="text" name="title" id="title" required>
+            <fieldset class="create-section">
+                <legend>Recipe Steps</legend>
+                <p class="create-help">Add up to six steps. You can leave unused steps blank.</p>
+                <div class="create-steps">
+                    <?php for ($i = 1; $i <= 6; $i++) { ?>
+                        <div class="create-field create-step">
+                            <label for="step_<?php echo $i; ?>">Step <?php echo $i; ?></label>
+                            <textarea name="steps[]" id="step_<?php echo $i; ?>" rows="4"></textarea>
+                        </div>
+                    <?php } ?>
+                </div>
+            </fieldset>
 
-        <label for="title">Recipe Subtitle</label>
-        <input type="text" name="subtitle" id="subtitle">
+            <fieldset class="create-section">
+                <legend>Recipe Image</legend>
+                <div class="create-field">
+                    <label for="main_image">Recipe Image*</label>
+                    <p class="create-help" id="image-help">JPEG only (.jpg or .jpeg), maximum 2 MB.</p>
+                    <input type="file" name="main_image" id="main_image" accept=".jpg,.jpeg" aria-describedby="image-help" required>
+                </div>
+            </fieldset>
 
-
-        <label for="description">Description*</label>
-        <textarea name="description" id="description" required></textarea>
-
-        <label for="category">Category*</label>
-        <select name="category" id="category" required>
-            <option value="">Select a category</option>
-            <option value="Chicken">Chicken</option>
-            <option value="Beef">Beef</option>
-            <option value="Pork">Pork</option>
-            <option value="Fish &amp; Seafood">Fish &amp; Seafood</option>
-            <option value="Vegetarian">Vegetarian</option>
-        </select>
-
-
-        <fieldset>
-            <legend>Recipe Steps</legend>
-
-            <?php for ($i = 1; $i <= 6; $i++) { ?>
-
-                <label for="step_<?php echo $i; ?>">
-                    Step <?php echo $i; ?>
-                </label>
-
-                <textarea name="steps[]" id="step_<?php echo $i; ?>"></textarea>
-
-            <?php } ?>
-
-        </fieldset>
-
-        <label for="main_image">Recipe Image*</label>
-        <input type="file" name="main_image" id="main_image" accept=".jpg,.jpeg" required>
-
-        <button type="submit" name="create_recipe">
-            Create Recipe
-        </button>
-    </form>
-    <!--- End of ChatGPT written form -->
-
-
-    <div class="button-container">
-        <p><a class="button" href="index.php"> Back to Home</a></p>
-    </div>
+            <div class="create-actions">
+                <button class="button" type="submit" name="create_recipe">Create Recipe</button>
+                <a href="admin.php">Back to Admin</a>
+                <a href="index.php">Back to Home</a>
+            </div>
+        </form>
+        <!-- End of ChatGPT written form -->
+    </main>
 </body>
 
 </html>
