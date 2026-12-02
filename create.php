@@ -9,20 +9,22 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-function createRecipe($conn, $title, $subtitle, $description, $category)
+function createRecipe($conn, $title, $subtitle, $description, $category, $safe_name)
 {
 
-    $sql = "INSERT INTO recipes (title, subtitle, description, category)
-            VALUES (?, ?, ?)";
+    $sql = "INSERT INTO recipes (title, subtitle, description, category, main_image)
+            VALUES (?, ?, ?, ?, ?)";
 
     $stmt = mysqli_prepare($conn, $sql);
 
     mysqli_stmt_bind_param(
         $stmt,
-        "ssss",
+        "sssss",
         $title,
+        $subtitle,
         $description,
-        $category
+        $category,
+        $safe_name
     );
 
     mysqli_stmt_execute($stmt);
@@ -31,12 +33,12 @@ function createRecipe($conn, $title, $subtitle, $description, $category)
 
     mysqli_stmt_close($stmt);
 
-    return mysqli_insert_id($conn);
+    return $recipe_id;
 }
 
-function createSteps($conn, $recipe_id, $steps)
+function createSteps($conn, $recipe_id, $title, $steps)
 {
-    $sql = "INSERT INTO steps (recipe_id, step_number, instruction) VALUES (?, ?, ?)";
+    $sql = "INSERT INTO steps (recipe_id, recipe_title, step_number, instructions) VALUES (?, ?, ?, ?)";
     $stmt = mysqli_prepare($conn, $sql);
 
     foreach ($steps as $index => $step) {
@@ -47,11 +49,69 @@ function createSteps($conn, $recipe_id, $steps)
 
         $step_number = $index + 1;
 
-        mysqli_stmt_bind_param($stmt, "iis", $recipe_id, $step_number, $step);
+        mysqli_stmt_bind_param($stmt, "isis", $recipe_id, $title, $step_number, $step);
 
         mysqli_stmt_execute($stmt);
     }
     mysqli_stmt_close($stmt);
+}
+
+function makeSafeName($title, $folder)
+{
+    $base = strtolower($title);
+    $base = preg_replace('/[^a-z0-9]+/', '-', $base);
+    $base = trim($base, '-');
+    $base = substr($base, 0, 60);
+    if ($base === '') {
+        $base = 'recipe';
+    }
+    $safe_name = $base;
+    $counter = 1;
+    while (file_exists($folder . '/' . $safe_name)) {
+        $safe_name = $base . '-' . $counter;
+        $counter++;
+    }
+    return $safe_name;
+}
+
+function uploadRecipeImage($file, $title)
+{
+    //Check upload error
+    if (($file["error"] ?? null) !== UPLOAD_ERR_OK) {
+        throw new RuntimeException("Upload failed.");
+    }
+    //File Size
+    $max_bytes = 2 * 1024 * 1024;
+
+    if ($file["size"] > $max_bytes) {
+        throw new RuntimeException("File too large.");
+    }
+    //Validate MIME type
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file["tmp_name"]);
+    $allowed = ["image/jpeg"];
+    if (!in_array($mime, $allowed, true)) {
+        throw new RuntimeException("Type not allowed.");
+    }
+
+    //Derive file extension
+    $ext_map = ["image/jpeg" => "jpg"];
+    $ext = $ext_map[$mime];
+
+    //Create safe file names
+    $upload_folder = __DIR__ . '/images';
+    $safe_name = makeSafeName($title, $upload_folder);
+    $recipe_folder = $upload_folder . '/' . $safe_name;
+    if (!mkdir($recipe_folder, 0755)) {
+        throw new RuntimeException("Could not create recipe folder.");
+    }
+    $filename = 'dish.' . $ext;
+    $target = $recipe_folder . '/' . $filename;
+    if (!move_uploaded_file($file["tmp_name"], $target)){
+        rmdir($recipe_folder);
+        throw new RuntimeException("Could not save file.");
+    }
+    return 'images/' . $safe_name . '/' . $filename;
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -59,13 +119,58 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $subtitle = trim($_POST["subtitle"] ?? "");
     $description = trim($_POST["description"] ?? "");
     $category = trim($_POST["category"] ?? "");
+    $file = $_FILES["main_image"] ?? [];
+    $steps = $_POST["steps"] ?? [];
 
-    if ($title !== "" && $description !== "" && $category !== "") {
-        $recipe_id = createRecipe($conn, $title, $subtitle, $description, $category);
-        createSteps($conn, $recipe_id, $steps);
+    try {
+        //ChatGPT Written allow list, to verify that users cannot add "Select a Category" as a category in the database
+        $allowed_categories = [
+            "Chicken",
+            "Beef",
+            "Pork",
+            "Fish & Seafood",
+            "Vegetarian"
+        ];
+        if (!in_array($category, $allowed_categories, true)) {
+            throw new RuntimeException("Invalid Category");
+        }
+        //End of ChatGPT Written allow list
+
+        //ChatGPT Written step verification to validate user inputs
+        if (!is_array($steps) || count($steps) > 6) {
+            throw new RuntimeException("Invalid number of steps");
+        }
+        if (!array_is_list($steps)) {
+            throw new RuntimeException("Invalid step structure.");
+        }
+        foreach ($steps as $step) {
+            if (!is_string($step)) {
+                throw new RuntimeException("Invalid step.");
+            }
+        }
+        //End of ChatGPT written step verification
+
+        if ($title === "" || $description === "") {
+            throw new RuntimeException("Required fields are missing.");
+        }
+        $safe_name = uploadRecipeImage($file, $title);
+        $recipe_id = createRecipe(
+            $conn,
+            $title,
+            $subtitle,
+            $description,
+            $category,
+            $safe_name
+        );
+        createSteps($conn, $recipe_id, $title, $steps);
+        header("Location: admin.php", true, 303);
+        exit;
+    } catch (RuntimeException $e) {
+        echo htmlspecialchars($e->getMessage());
     }
-
 }
+
+
 
 ?>
 
@@ -102,11 +207,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <label for="category">Category*</label>
         <select name="category" id="category" required>
             <option value="">Select a category</option>
-            <option value="">Chicken</option>
-            <option value="">Beef</option>
-            <option value="">Pork</option>
-            <option value="">Fish & Seafood</option>
-            <option value="">Vegetarian</option>
+            <option value="Chicken">Chicken</option>
+            <option value="Beef">Beef</option>
+            <option value="Pork">Pork</option>
+            <option value="Fish &amp; Seafood">Fish &amp; Seafood</option>
+            <option value="Vegetarian">Vegetarian</option>
         </select>
 
 
@@ -125,8 +230,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </fieldset>
 
-        <label for="main_image">Recipe Image</label>
-        <input type="file" name="main_image" id="main_image" accept=".jpg,.jpeg,.png,.webp" required>
+        <label for="main_image">Recipe Image*</label>
+        <input type="file" name="main_image" id="main_image" accept=".jpg,.jpeg" required>
 
         <button type="submit" name="create_recipe">
             Create Recipe
@@ -134,7 +239,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <!--- End of ChatGPT written form -->
 
-    
+
     <div class="button-container">
         <p><a class="button" href="index.php"> Back to Home</a></p>
     </div>

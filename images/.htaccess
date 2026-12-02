@@ -1,0 +1,5 @@
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(?i:php|phtml|php[3-8]|phps|phar|pht)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
