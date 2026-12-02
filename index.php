@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 require "config.php";
+require "config-production.php";
 $conn = mysqli_connect($host, $user, $pass, $db);
 
 
