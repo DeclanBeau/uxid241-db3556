@@ -129,6 +129,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "Beef",
             "Pork",
             "Fish & Seafood",
+            "Turkey",
             "Vegetarian"
         ];
         if (!in_array($category, $allowed_categories, true)) {
